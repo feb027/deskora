@@ -24,13 +24,17 @@ class RolePermissionSeeder extends Seeder
             'sla.manage_policy',
         ];
 
+        $permissionModels = [];
+
         foreach ($permissions as $permission) {
-            Permission::findOrCreate($permission, 'web');
+            $permissionModels[$permission] = Permission::findOrCreate($permission, 'web');
         }
 
-        Role::findOrCreate('admin', 'web')->syncPermissions($permissions);
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        Role::findOrCreate('admin', 'web')->syncPermissions(array_values($permissionModels));
         Role::findOrCreate('technician', 'web')->syncPermissions([
-            'approvals.decide',
+            $permissionModels['approvals.decide'],
         ]);
         Role::findOrCreate('user', 'web');
 
