@@ -84,6 +84,11 @@ class ApprovalSlaIntegrationTest extends TestCase
         );
 
         $resubmitted = app(ResubmitForApproval::class)($ticket->refresh());
+        $this->assertSame(
+            SlaTimelineState::ACTIVE,
+            SlaTimeline::query()->findOrFail($timeline->id)->state
+        );
+
         $l2Pending = $this->actingAs($l1Approver)->app->make(ApproveLevel1::class)(
             $resubmitted,
             expectedVersion: 1
