@@ -11,6 +11,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Ticket extends Model
 {
+    protected static function booted(): void
+    {
+        static::creating(function (Ticket $ticket): void {
+            if (blank($ticket->ticket_number)) {
+                $ticket->ticket_number = self::generateTicketNumber();
+            }
+        });
+    }
+
     /**
      * @var list<string>
      */
@@ -76,5 +85,10 @@ class Ticket extends Model
     public function activities(): HasMany
     {
         return $this->hasMany(TicketActivity::class);
+    }
+
+    private static function generateTicketNumber(): string
+    {
+        return sprintf('DSK-%s-%04d', now()->format('YmdHisv'), random_int(0, 9999));
     }
 }
