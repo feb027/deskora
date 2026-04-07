@@ -7,6 +7,7 @@ use App\Domain\Tickets\Models\Ticket;
 use App\Domain\Tickets\Models\TicketActivity;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CreateTicket
 {
@@ -19,10 +20,30 @@ class CreateTicket
         $actor = auth()->user();
 
         return DB::transaction(function () use ($payload, $actor): Ticket {
+            $requesterId = isset($payload['requester_id']) ? (int) $payload['requester_id'] : $actor->id;
+
+            if ($requesterId !== $actor->id && ! $actor->hasRole('admin')) {
+                throw ValidationException::withMessages([
+                    'requester_id' => ['TICKET_REQUESTER_OVERRIDE_FORBIDDEN'],
+                ]);
+            }
+
+            $requester = User::query()
+                ->whereKey($requesterId)
+                ->where('organization_id', $actor->organization_id)
+                ->where('is_active', true)
+                ->first();
+
+            if ($requester === null) {
+                throw ValidationException::withMessages([
+                    'requester_id' => ['TICKET_REQUESTER_INVALID'],
+                ]);
+            }
+
             $ticket = Ticket::query()->create([
                 'organization_id' => $actor->organization_id,
                 'ticket_number' => $this->generateTicketNumber(),
-                'requester_id' => $payload['requester_id'] ?? $actor->id,
+                'requester_id' => $requester->id,
                 'ticket_type' => $payload['ticket_type'] ?? 'incident',
                 'title' => $payload['title'],
                 'description' => $payload['description'],

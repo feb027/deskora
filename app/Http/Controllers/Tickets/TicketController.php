@@ -17,8 +17,22 @@ class TicketController extends Controller
 {
     public function index(Request $request): Response
     {
-        $tickets = Ticket::query()
-            ->where('organization_id', $request->user()->organization_id)
+        $actor = $request->user();
+
+        $ticketsQuery = Ticket::query()
+            ->where('organization_id', $actor->organization_id);
+
+        if ($actor->hasRole('technician')) {
+            $ticketsQuery->where(function ($query) use ($actor): void {
+                $query
+                    ->where('assignee_id', $actor->id)
+                    ->orWhere('requester_id', $actor->id);
+            });
+        } elseif (! $actor->hasRole('admin')) {
+            $ticketsQuery->where('requester_id', $actor->id);
+        }
+
+        $tickets = $ticketsQuery
             ->latest()
             ->limit(50)
             ->get();

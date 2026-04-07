@@ -15,9 +15,7 @@ final class TicketTransitionPolicy
      */
     private const ALLOWED = [
         'new' => ['triaged'],
-        'triaged' => ['approval_l1', 'in_progress'],
-        'approval_l1' => ['approval_l2', 'rejected'],
-        'approval_l2' => ['in_progress', 'rejected'],
+        'triaged' => ['in_progress'],
         'in_progress' => ['waiting_user', 'waiting_vendor', 'resolved'],
         'waiting_user' => ['in_progress'],
         'waiting_vendor' => ['in_progress'],
@@ -32,13 +30,45 @@ final class TicketTransitionPolicy
      */
     private const TRANSITION_RULES = [
         'new->triaged' => ['actor' => 'admin', 'requires' => []],
+        'triaged->in_progress' => [
+            'actor' => 'admin|assigned_technician',
+            'requires' => [],
+        ],
         'waiting_user->in_progress' => [
             'actor' => 'admin|assigned_technician|requester',
             'requires' => ['requester_response'],
         ],
+        'waiting_vendor->in_progress' => [
+            'actor' => 'admin|assigned_technician',
+            'requires' => ['vendor_update'],
+        ],
         'in_progress->waiting_user' => [
             'actor' => 'admin|assigned_technician',
             'requires' => ['reason'],
+        ],
+        'in_progress->waiting_vendor' => [
+            'actor' => 'admin|assigned_technician',
+            'requires' => ['reason'],
+        ],
+        'in_progress->resolved' => [
+            'actor' => 'admin|assigned_technician',
+            'requires' => ['resolution_summary'],
+        ],
+        'resolved->closed' => [
+            'actor' => 'admin|assigned_technician|requester',
+            'requires' => [],
+        ],
+        'closed->reopened' => [
+            'actor' => 'admin|requester',
+            'requires' => ['reopen_reason'],
+        ],
+        'reopened->triaged' => [
+            'actor' => 'admin',
+            'requires' => [],
+        ],
+        'rejected->triaged' => [
+            'actor' => 'admin|requester',
+            'requires' => ['correction_note'],
         ],
     ];
 

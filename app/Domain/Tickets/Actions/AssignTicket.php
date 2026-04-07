@@ -7,7 +7,7 @@ use App\Domain\Tickets\Models\TicketActivity;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
-use RuntimeException;
+use Illuminate\Validation\ValidationException;
 
 class AssignTicket
 {
@@ -23,8 +23,20 @@ class AssignTicket
             throw new AuthorizationException('TICKET_ASSIGN_FORBIDDEN');
         }
 
+        if ($assignee->organization_id !== $ticket->organization_id) {
+            throw new AuthorizationException('TICKET_ASSIGN_CROSS_ORG_FORBIDDEN');
+        }
+
+        if (! $assignee->hasAnyRole(['admin', 'technician'])) {
+            throw ValidationException::withMessages([
+                'assignee_id' => ['TRANSITION_MISSING_PRECONDITION'],
+            ]);
+        }
+
         if ($assignee->is_active === false) {
-            throw new RuntimeException('TRANSITION_MISSING_PRECONDITION');
+            throw ValidationException::withMessages([
+                'assignee_id' => ['TRANSITION_MISSING_PRECONDITION'],
+            ]);
         }
 
         return DB::transaction(function () use ($ticket, $assignee, $actor): Ticket {

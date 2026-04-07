@@ -25,6 +25,10 @@ class TransitionTicketRequest extends FormRequest
             ))],
             'requester_response' => ['nullable', 'string'],
             'reason' => ['nullable', 'string'],
+            'vendor_update' => ['nullable', 'string'],
+            'resolution_summary' => ['nullable', 'string'],
+            'reopen_reason' => ['nullable', 'string'],
+            'correction_note' => ['nullable', 'string'],
         ];
     }
 }

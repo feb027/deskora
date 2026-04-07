@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->foreignId('organization_id')
-                ->nullable()
                 ->after('id')
                 ->constrained('organizations')
                 ->cascadeOnUpdate()
