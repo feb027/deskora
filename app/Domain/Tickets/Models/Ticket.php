@@ -3,11 +3,13 @@
 namespace App\Domain\Tickets\Models;
 
 use App\Domain\Shared\Enums\TicketStatus;
+use App\Domain\SLA\Models\SlaTimeline;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Ticket extends Model
 {
@@ -87,6 +89,14 @@ class Ticket extends Model
     public function activities(): HasMany
     {
         return $this->hasMany(TicketActivity::class);
+    }
+
+    /**
+     * @return HasOne<SlaTimeline, $this>
+     */
+    public function latestSlaTimeline(): HasOne
+    {
+        return $this->hasOne(SlaTimeline::class)->latestOfMany();
     }
 
     private static function generateTicketNumber(): string

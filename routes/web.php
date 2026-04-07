@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\UserManagementController;
+use App\Http\Controllers\Reporting\ExportController;
 use App\Http\Controllers\Tickets\TicketController;
 use App\Http\Controllers\Tickets\TicketTransitionController;
 use Illuminate\Foundation\Application;
@@ -28,6 +29,13 @@ Route::middleware('auth')->group(function () {
     Route::resource('tickets', TicketController::class)->only(['index', 'store', 'update']);
     Route::post('/tickets/{ticket}/transitions', [TicketTransitionController::class, 'store'])
         ->name('tickets.transitions.store');
+    Route::post('/reports/exports', [ExportController::class, 'store'])
+        ->name('reports.exports.store');
+    Route::get('/reports/exports/{exportJob}', [ExportController::class, 'show'])
+        ->name('reports.exports.show');
+    Route::get('/reports/exports/{exportJob}/download', [ExportController::class, 'download'])
+        ->middleware('signed')
+        ->name('reports.exports.download');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
