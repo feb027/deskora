@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Domain\Tickets\Models;
+
+use App\Domain\Shared\Enums\TicketStatus;
+use App\Models\Organization;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Ticket extends Model
+{
+    /**
+     * @var list<string>
+     */
+    protected $fillable = [
+        'organization_id',
+        'ticket_number',
+        'requester_id',
+        'assignee_id',
+        'title',
+        'description',
+        'priority',
+        'status',
+        'opened_at',
+        'triaged_at',
+        'resolved_at',
+        'closed_at',
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'organization_id' => 'integer',
+            'requester_id' => 'integer',
+            'assignee_id' => 'integer',
+            'status' => TicketStatus::class,
+            'opened_at' => 'datetime',
+            'triaged_at' => 'datetime',
+            'resolved_at' => 'datetime',
+            'closed_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<Organization, $this>
+     */
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function requester(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'requester_id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assignee_id');
+    }
+
+    /**
+     * @return HasMany<TicketActivity, $this>
+     */
+    public function activities(): HasMany
+    {
+        return $this->hasMany(TicketActivity::class);
+    }
+}
