@@ -20,6 +20,48 @@ class SlaReopenBehaviorTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_first_response_due_at_uses_ticket_opened_at_baseline(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+
+        $organization = Organization::factory()->create();
+        $requester = User::factory()->create(['organization_id' => $organization->id]);
+        $requester->assignRole('user');
+
+        $openedAt = CarbonImmutable::parse('2026-04-07 08:00:00', 'Asia/Bangkok');
+
+        $ticket = Ticket::query()->create([
+            'organization_id' => $organization->id,
+            'requester_id' => $requester->id,
+            'title' => 'Cannot access ERP',
+            'description' => 'User blocked by MFA mismatch',
+            'ticket_type' => 'incident',
+            'priority' => 'medium',
+            'status' => TicketStatus::TRIAGED,
+            'opened_at' => $openedAt,
+        ]);
+
+        app(CreateSlaPolicy::class)([
+            'organization_id' => $organization->id,
+            'ticket_type' => 'incident',
+            'priority' => 'medium',
+            'first_response_minutes' => 10,
+            'resolution_minutes' => 120,
+        ]);
+
+        $triagedAt = CarbonImmutable::parse('2026-04-07 09:30:00', 'Asia/Bangkok');
+        $timeline = app(StartSla::class)($ticket, $triagedAt);
+
+        $this->assertSame(
+            $openedAt->addMinutes(10)->toDateTimeString(),
+            $timeline->first_response_due_at?->toDateTimeString()
+        );
+        $this->assertSame(
+            $triagedAt->addMinutes(120)->toDateTimeString(),
+            $timeline->resolution_due_at->toDateTimeString()
+        );
+    }
+
     public function test_reopened_ticket_creates_fresh_resolution_timeline(): void
     {
         $this->seed(RolePermissionSeeder::class);

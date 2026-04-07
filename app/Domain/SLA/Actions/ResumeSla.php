@@ -27,10 +27,12 @@ class ResumeSla
                 ? CarbonImmutable::now($lockedTimeline->started_at->timezone)
                 : CarbonImmutable::instance($at);
 
-            $lockedTimeline->paused_total_seconds += $this->wallClockDiffInSeconds(
+            $pausedSeconds = $this->wallClockDiffInSeconds(
                 $lockedTimeline->paused_at,
                 $resumedAt
             );
+            $lockedTimeline->paused_total_seconds += $pausedSeconds;
+            $lockedTimeline->resolution_due_at = $lockedTimeline->resolution_due_at->addSeconds($pausedSeconds);
             $lockedTimeline->paused_at = null;
             $lockedTimeline->last_resumed_at = $resumedAt;
             $lockedTimeline->state = SlaTimelineState::ACTIVE;

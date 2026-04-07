@@ -55,9 +55,13 @@ class StartSla
                 $policy->resolution_minutes
             );
 
+            $firstResponseStartedAt = $lockedTicket->opened_at === null
+                ? $start
+                : CarbonImmutable::instance($lockedTicket->opened_at);
+
             $firstResponseDueAt = $lockedTicket->status === TicketStatus::REOPENED
                 ? null
-                : $due['first_response_due_at'];
+                : $firstResponseStartedAt->addMinutes($policy->first_response_minutes);
 
             return SlaTimeline::query()->create([
                 'organization_id' => $lockedTicket->organization_id,

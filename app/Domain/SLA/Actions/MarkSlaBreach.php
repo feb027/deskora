@@ -3,6 +3,7 @@
 namespace App\Domain\SLA\Actions;
 
 use App\Domain\Shared\Enums\SlaTimelineState;
+use App\Domain\Shared\Exceptions\DomainException;
 use App\Domain\SLA\Models\SlaTimeline;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -18,6 +19,14 @@ class MarkSlaBreach
             /** @var SlaTimeline $lockedTimeline */
             $lockedTimeline = SlaTimeline::query()->lockForUpdate()->findOrFail($timelineId);
 
+            if ($lockedTimeline->state === SlaTimelineState::COMPLETED) {
+                return $lockedTimeline;
+            }
+
+            if (! in_array($lockedTimeline->state, [SlaTimelineState::ACTIVE, SlaTimelineState::PAUSED], true)) {
+                throw DomainException::fromCode('TRANSITION_INVALID_STATE');
+            }
+
             $checkedAt = $at === null
                 ? CarbonImmutable::now($lockedTimeline->started_at->timezone)
                 : CarbonImmutable::instance($at);
@@ -30,10 +39,15 @@ class MarkSlaBreach
                 $lockedTimeline->breached_first_response_at = $checkedAt;
             }
 
-            if (
-                $lockedTimeline->breached_resolution_at === null
-                && $checkedAt->greaterThan($lockedTimeline->resolution_due_at)
-            ) {
+            $effectiveResolutionDueAt = $lockedTimeline->resolution_due_at;
+
+            if ($lockedTimeline->state === SlaTimelineState::PAUSED && $lockedTimeline->paused_at !== null) {
+                $effectiveResolutionDueAt = $effectiveResolutionDueAt->addSeconds(
+                    $this->wallClockDiffInSeconds($lockedTimeline->paused_at, $checkedAt)
+                );
+            }
+
+            if ($lockedTimeline->breached_resolution_at === null && $checkedAt->greaterThan($effectiveResolutionDueAt)) {
                 $lockedTimeline->breached_resolution_at = $checkedAt;
                 $lockedTimeline->state = SlaTimelineState::BREACHED;
             }
@@ -42,5 +56,13 @@ class MarkSlaBreach
 
             return $lockedTimeline->refresh();
         }, attempts: 3);
+    }
+
+    private function wallClockDiffInSeconds(CarbonInterface $from, CarbonInterface $to): int
+    {
+        $fromLocal = CarbonImmutable::parse($from->toDateTimeString());
+        $toLocal = CarbonImmutable::parse($to->toDateTimeString());
+
+        return $fromLocal->diffInSeconds($toLocal, absolute: true);
     }
 }

@@ -28,10 +28,12 @@ class CompleteSla
                 : CarbonImmutable::instance($at);
 
             if ($lockedTimeline->state === SlaTimelineState::PAUSED && $lockedTimeline->paused_at !== null) {
-                $lockedTimeline->paused_total_seconds += $this->wallClockDiffInSeconds(
+                $pausedSeconds = $this->wallClockDiffInSeconds(
                     $lockedTimeline->paused_at,
                     $completedAt
                 );
+                $lockedTimeline->paused_total_seconds += $pausedSeconds;
+                $lockedTimeline->resolution_due_at = $lockedTimeline->resolution_due_at->addSeconds($pausedSeconds);
                 $lockedTimeline->paused_at = null;
             }
 

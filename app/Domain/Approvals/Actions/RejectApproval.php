@@ -5,8 +5,11 @@ namespace App\Domain\Approvals\Actions;
 use App\Domain\Approvals\Models\ApprovalDecision;
 use App\Domain\Approvals\Models\ApprovalRequest;
 use App\Domain\Shared\Enums\ApprovalState;
+use App\Domain\Shared\Enums\SlaTimelineState;
 use App\Domain\Shared\Enums\TicketStatus;
 use App\Domain\Shared\Exceptions\DomainException;
+use App\Domain\SLA\Actions\PauseSla;
+use App\Domain\SLA\Models\SlaTimeline;
 use App\Domain\Tickets\Models\Ticket;
 use App\Domain\Tickets\Models\TicketActivity;
 use App\Models\User;
@@ -14,6 +17,10 @@ use Illuminate\Support\Facades\DB;
 
 class RejectApproval
 {
+    public function __construct(
+        private readonly PauseSla $pauseSla
+    ) {}
+
     public function __invoke(ApprovalRequest|int $approvalRequest, int $expectedVersion, string $reason): ApprovalRequest
     {
         /** @var User|null $actor */
@@ -72,6 +79,16 @@ class RejectApproval
 
             $ticket->status = TicketStatus::REJECTED;
             $ticket->save();
+
+            $activeTimeline = SlaTimeline::query()
+                ->where('ticket_id', $ticket->id)
+                ->where('state', SlaTimelineState::ACTIVE)
+                ->latest('id')
+                ->first();
+
+            if ($activeTimeline !== null) {
+                ($this->pauseSla)($activeTimeline, now());
+            }
 
             TicketActivity::query()->create([
                 'ticket_id' => $ticket->id,
