@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 class UpdateTicket
 {
     /**
-     * @param  array{title: string, description: string, priority: string}  $payload
+     * @param  array{title: string, description: string, priority: string, ticket_type?: string}  $payload
      *
      * @throws AuthorizationException
      */
@@ -34,12 +34,14 @@ class UpdateTicket
             $before = [
                 'title' => $ticket->title,
                 'description' => $ticket->description,
+                'ticket_type' => $ticket->ticket_type,
                 'priority' => $ticket->priority,
             ];
 
             $ticket->fill([
                 'title' => $payload['title'],
                 'description' => $payload['description'],
+                'ticket_type' => $payload['ticket_type'] ?? $ticket->ticket_type,
                 'priority' => $payload['priority'],
             ])->save();
 
@@ -53,6 +55,7 @@ class UpdateTicket
                     'after' => [
                         'title' => $ticket->title,
                         'description' => $ticket->description,
+                        'ticket_type' => $ticket->ticket_type,
                         'priority' => $ticket->priority,
                     ],
                 ],

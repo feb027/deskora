@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 class CreateTicket
 {
     /**
-     * @param  array{title: string, description: string, priority: string, requester_id?: int|null}  $payload
+     * @param  array{title: string, description: string, priority: string, ticket_type?: string, requester_id?: int|null}  $payload
      */
     public function __invoke(array $payload): Ticket
     {
@@ -23,6 +23,7 @@ class CreateTicket
                 'organization_id' => $actor->organization_id,
                 'ticket_number' => $this->generateTicketNumber(),
                 'requester_id' => $payload['requester_id'] ?? $actor->id,
+                'ticket_type' => $payload['ticket_type'] ?? 'incident',
                 'title' => $payload['title'],
                 'description' => $payload['description'],
                 'priority' => $payload['priority'],
@@ -38,6 +39,7 @@ class CreateTicket
                 'payload_json' => [
                     'status' => TicketStatus::NEW->value,
                     'priority' => $ticket->priority,
+                    'ticket_type' => $ticket->ticket_type,
                 ],
             ]);
 

@@ -19,6 +19,9 @@ class RolePermissionSeeder extends Seeder
         $permissions = [
             'users.create',
             'users.assign_role',
+            'approvals.manage_policy',
+            'approvals.decide',
+            'sla.manage_policy',
         ];
 
         foreach ($permissions as $permission) {
@@ -26,7 +29,9 @@ class RolePermissionSeeder extends Seeder
         }
 
         Role::findOrCreate('admin', 'web')->syncPermissions($permissions);
-        Role::findOrCreate('technician', 'web');
+        Role::findOrCreate('technician', 'web')->syncPermissions([
+            'approvals.decide',
+        ]);
         Role::findOrCreate('user', 'web');
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

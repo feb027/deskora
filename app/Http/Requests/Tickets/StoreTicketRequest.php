@@ -20,6 +20,7 @@ class StoreTicketRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
+            'ticket_type' => ['nullable', Rule::in(['incident', 'service_request', 'access_request'])],
             'priority' => ['required', Rule::in(['low', 'medium', 'high', 'critical'])],
             'requester_id' => ['nullable', 'integer', 'exists:users,id'],
         ];
