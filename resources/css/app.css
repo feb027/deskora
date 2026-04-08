@@ -6,25 +6,72 @@
 
 @layer base {
     :root {
-        --deskora-bg: #020617;
-        --deskora-bg-soft: #0f172a;
-        --deskora-text: #f8fafc;
-        --deskora-accent: #22c55e;
+        --color-app: #f4f7fb;
+        --color-surface: #ffffff;
+        --color-surface-elevated: #edf2f8;
+        --color-text: #142235;
+        --color-text-muted: #61758d;
+        --color-border: #d8e2ec;
+        --color-accent: #1f5eff;
+        --color-success: #0f8b6d;
+        --color-success-soft: #dff7ee;
+        --color-warning: #9a6700;
+        --color-warning-soft: #fff2d6;
+        --color-danger: #c7364f;
+        --color-danger-soft: #ffe1e7;
+        --shadow-card: 0 24px 60px rgba(15, 23, 42, 0.08);
+        color-scheme: light;
+    }
+
+    html[data-theme='dark'] {
+        --color-app: #09111d;
+        --color-surface: #0f1a2b;
+        --color-surface-elevated: #162336;
+        --color-text: #edf4fd;
+        --color-text-muted: #93a7bd;
+        --color-border: #253448;
+        --color-accent: #79adff;
+        --color-success: #63d2ab;
+        --color-success-soft: rgba(15, 139, 109, 0.18);
+        --color-warning: #ffca72;
+        --color-warning-soft: rgba(154, 103, 0, 0.22);
+        --color-danger: #ff9aa8;
+        --color-danger-soft: rgba(199, 54, 79, 0.2);
+        --shadow-card: 0 28px 80px rgba(2, 6, 23, 0.38);
+        color-scheme: dark;
     }
 
     body {
         font-family: 'Fira Sans', sans-serif;
         background:
-            radial-gradient(circle at 10% 10%, rgb(15 23 42 / 90%), transparent 35%),
-            radial-gradient(circle at 90% 0%, rgb(34 197 94 / 15%), transparent 25%),
-            var(--deskora-bg);
-        color: var(--deskora-text);
+            radial-gradient(circle at 0% 0%, rgb(31 94 255 / 0.14), transparent 20%),
+            radial-gradient(circle at 100% 0%, rgb(15 139 109 / 0.12), transparent 22%),
+            var(--color-app);
+        color: var(--color-text);
         min-height: 100vh;
+        transition:
+            background-color 180ms ease,
+            color 180ms ease;
     }
 
     code,
     pre,
     kbd {
         font-family: 'Fira Code', monospace;
+    }
+
+    * {
+        scrollbar-color: var(--color-border) transparent;
+    }
+
+    *:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+}
+
+@layer utilities {
+    .text-balance {
+        text-wrap: balance;
     }
 }

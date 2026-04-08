@@ -7,6 +7,17 @@
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
+        <script>
+            const storedThemeValue = localStorage.getItem('deskora-theme');
+            const storedTheme = storedThemeValue === 'light' || storedThemeValue === 'dark' || storedThemeValue === 'system'
+                ? storedThemeValue
+                : 'system';
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const resolvedTheme = storedTheme === 'system' ? (prefersDark ? 'dark' : 'light') : storedTheme;
+            document.documentElement.dataset.theme = resolvedTheme;
+            document.documentElement.classList.toggle('dark', resolvedTheme === 'dark');
+        </script>
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
