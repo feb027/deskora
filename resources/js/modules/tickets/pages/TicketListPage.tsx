@@ -1,7 +1,10 @@
+import { useMemo, useState } from 'react';
+import { Head, usePage } from '@inertiajs/react';
 import { AppShell } from '@/modules/shared/components/AppShell';
-import { TicketTable } from '@/modules/tickets/components/TicketTable';
+import { PageHeader } from '@/modules/shared/components/PageHeader';
 import { TicketSummary } from '@/modules/shared/types/domain';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { TicketFilterBar } from '@/modules/tickets/components/TicketFilterBar';
+import { TicketTable } from '@/modules/tickets/components/TicketTable';
 import { PageProps } from '@/types';
 
 type TicketListPageProps = {
@@ -10,22 +13,42 @@ type TicketListPageProps = {
 
 export default function TicketListPage() {
     const { tickets } = usePage<PageProps<TicketListPageProps>>().props;
+    const [filters, setFilters] = useState({ query: '', status: 'all' });
+
+    const visibleTickets = useMemo(() => {
+        const normalizedQuery = filters.query.trim().toLowerCase();
+
+        return tickets.filter((ticket) => {
+            const matchesStatus = filters.status === 'all' || ticket.status === filters.status;
+            const haystack = [
+                ticket.ticket_number,
+                ticket.title,
+                ticket.priority,
+                ticket.status,
+                ticket.requester?.name ?? '',
+                ticket.assignee?.name ?? '',
+            ]
+                .join(' ')
+                .toLowerCase();
+
+            const matchesQuery = normalizedQuery === '' || haystack.includes(normalizedQuery);
+
+            return matchesStatus && matchesQuery;
+        });
+    }, [filters, tickets]);
 
     return (
-        <AppShell title="Tickets" subtitle="Operational ticket queue">
+        <AppShell title="Tickets" subtitle="Pantau dan tindaklanjuti antrean ticket yang sedang berjalan.">
             <Head title="Tickets" />
 
-            <div className="mb-4 flex items-center justify-between gap-3">
-                <p className="text-sm text-slate-400">Total {tickets.length} tiket terbaru.</p>
-                <Link
-                    href={route('tickets.create')}
-                    className="rounded-md border border-emerald-500/70 bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-200 transition-colors duration-200 hover:bg-emerald-500/20"
-                >
-                    Buat Ticket
-                </Link>
-            </div>
-
-            <TicketTable rows={tickets} />
+            <PageHeader
+                eyebrow="Operasional"
+                title="Antrean kerja"
+                description={`Menampilkan ${visibleTickets.length} dari ${tickets.length} ticket dalam workspace saat ini.`}
+                primaryAction={{ label: 'Buat Ticket', href: route('tickets.create') }}
+            />
+            <TicketFilterBar value={filters} onChange={setFilters} />
+            <TicketTable rows={visibleTickets} />
         </AppShell>
     );
 }
