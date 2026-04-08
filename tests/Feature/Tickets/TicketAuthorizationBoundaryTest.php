@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Tickets;
 
+use App\Domain\Approvals\Actions\StartApprovalFlow;
+use App\Domain\Approvals\Models\ApprovalPolicy;
 use App\Domain\Shared\Enums\TicketStatus;
 use App\Domain\Tickets\Models\Ticket;
 use App\Models\Organization;
@@ -118,6 +120,7 @@ class TicketAuthorizationBoundaryTest extends TestCase
 
         $response = $this->actingAs($requester)->post(route('tickets.transitions.store', $ticket), [
             'to_status' => TicketStatus::IN_PROGRESS->value,
+            'expected_status' => TicketStatus::TRIAGED->value,
         ]);
 
         $response->assertForbidden();
@@ -146,9 +149,88 @@ class TicketAuthorizationBoundaryTest extends TestCase
 
         $response = $this->actingAs($admin)->post(route('tickets.transitions.store', $ticket), [
             'to_status' => TicketStatus::APPROVAL_L1->value,
+            'expected_status' => TicketStatus::TRIAGED->value,
         ]);
 
         $response->assertRedirect();
         $response->assertSessionHasErrors(['to_status']);
+    }
+
+    public function test_transition_rejects_stale_expected_status(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+
+        $organization = Organization::factory()->create();
+
+        $requester = User::factory()->create(['organization_id' => $organization->id]);
+        $requester->assignRole('user');
+
+        $admin = User::factory()->create(['organization_id' => $organization->id]);
+        $admin->assignRole('admin');
+
+        $ticket = Ticket::query()->create([
+            'organization_id' => $organization->id,
+            'requester_id' => $requester->id,
+            'title' => 'Stale transition guard',
+            'description' => 'Must reject stale expected status payload',
+            'priority' => 'low',
+            'status' => TicketStatus::NEW,
+        ]);
+
+        $response = $this->actingAs($admin)->post(route('tickets.transitions.store', $ticket), [
+            'to_status' => TicketStatus::TRIAGED->value,
+            'expected_status' => TicketStatus::TRIAGED->value,
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHasErrors(['expected_status']);
+    }
+
+    public function test_technician_approver_can_view_ticket_assigned_for_approval(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+
+        $organization = Organization::factory()->create();
+
+        $requester = User::factory()->create(['organization_id' => $organization->id]);
+        $requester->assignRole('user');
+
+        $technicianApprover = User::factory()->create(['organization_id' => $organization->id]);
+        $technicianApprover->assignRole('technician');
+
+        $admin = User::factory()->create(['organization_id' => $organization->id]);
+        $admin->assignRole('admin');
+
+        ApprovalPolicy::query()->create([
+            'organization_id' => $organization->id,
+            'ticket_type' => 'incident',
+            'priority' => 'high',
+            'requires_approval' => true,
+            'l1_approver_user_id' => $technicianApprover->id,
+            'l2_approver_user_id' => $admin->id,
+            'is_active' => true,
+        ]);
+
+        $ticket = Ticket::query()->create([
+            'organization_id' => $organization->id,
+            'requester_id' => $requester->id,
+            'title' => 'Approval visibility scope',
+            'description' => 'Approver should access ticket context.',
+            'priority' => 'high',
+            'ticket_type' => 'incident',
+            'status' => TicketStatus::TRIAGED,
+        ]);
+
+        app(StartApprovalFlow::class)($ticket);
+
+        $index = $this->actingAs($technicianApprover)->get(route('tickets.index'));
+        $index->assertOk();
+
+        $ticketIds = collect($index->inertiaProps('tickets'))->pluck('id')->all();
+        $this->assertContains($ticket->id, $ticketIds);
+
+        $this->actingAs($technicianApprover)
+            ->get(route('tickets.show', $ticket))
+            ->assertOk();
     }
 }

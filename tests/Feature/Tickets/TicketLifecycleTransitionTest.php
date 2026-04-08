@@ -36,6 +36,7 @@ class TicketLifecycleTransitionTest extends TestCase
 
         $forbiddenResponse = $this->actingAs($technician)->post(route('tickets.transitions.store', $ticket), [
             'to_status' => TicketStatus::TRIAGED->value,
+            'expected_status' => TicketStatus::NEW->value,
         ]);
 
         $forbiddenResponse->assertForbidden();
@@ -45,6 +46,7 @@ class TicketLifecycleTransitionTest extends TestCase
 
         $allowedResponse = $this->actingAs($admin)->post(route('tickets.transitions.store', $ticket), [
             'to_status' => TicketStatus::TRIAGED->value,
+            'expected_status' => TicketStatus::NEW->value,
         ]);
 
         $allowedResponse->assertRedirect();
@@ -76,6 +78,7 @@ class TicketLifecycleTransitionTest extends TestCase
 
         $missingContextResponse = $this->actingAs($technician)->post(route('tickets.transitions.store', $ticket), [
             'to_status' => TicketStatus::IN_PROGRESS->value,
+            'expected_status' => TicketStatus::WAITING_USER->value,
         ]);
 
         $missingContextResponse->assertRedirect();
@@ -83,6 +86,7 @@ class TicketLifecycleTransitionTest extends TestCase
 
         $validResponse = $this->actingAs($requester)->post(route('tickets.transitions.store', $ticket), [
             'to_status' => TicketStatus::IN_PROGRESS->value,
+            'expected_status' => TicketStatus::WAITING_USER->value,
             'requester_response' => 'User has shared the requested logs.',
         ]);
 
