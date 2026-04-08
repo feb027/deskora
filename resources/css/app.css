@@ -1,3 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    :root {
+        --deskora-bg: #020617;
+        --deskora-bg-soft: #0f172a;
+        --deskora-text: #f8fafc;
+        --deskora-accent: #22c55e;
+    }
+
+    body {
+        font-family: 'Fira Sans', sans-serif;
+        background:
+            radial-gradient(circle at 10% 10%, rgb(15 23 42 / 90%), transparent 35%),
+            radial-gradient(circle at 90% 0%, rgb(34 197 94 / 15%), transparent 25%),
+            var(--deskora-bg);
+        color: var(--deskora-text);
+        min-height: 100vh;
+    }
+
+    code,
+    pre,
+    kbd {
+        font-family: 'Fira Code', monospace;
+    }
+}

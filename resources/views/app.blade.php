@@ -3,6 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
@@ -13,7 +14,12 @@
         <!-- Scripts -->
         @routes
         @viteReactRefresh
-        @vite(['resources/js/app.tsx', "resources/js/Pages/{$page['component']}.tsx"])
+        @php
+            $componentPath = str_starts_with($page['component'], 'modules/')
+                ? "resources/js/{$page['component']}.tsx"
+                : "resources/js/Pages/{$page['component']}.tsx";
+        @endphp
+        @vite(['resources/js/app.tsx', $componentPath])
         @inertiaHead
     </head>
     <body class="font-sans antialiased">
