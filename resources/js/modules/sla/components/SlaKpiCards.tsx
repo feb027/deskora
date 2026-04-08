@@ -1,4 +1,5 @@
 import { SlaMetrics } from '@/modules/sla/api/slaApi';
+import { StatusBadge } from '@/modules/shared/components/StatusBadge';
 
 type SlaKpiCardsProps = {
     metrics: SlaMetrics;
@@ -6,18 +7,21 @@ type SlaKpiCardsProps = {
 
 export function SlaKpiCards({ metrics }: SlaKpiCardsProps) {
     const cards = [
-        { label: 'Active', value: metrics.active },
-        { label: 'Paused', value: metrics.paused },
-        { label: 'Breached', value: metrics.breached },
-        { label: 'Completed', value: metrics.completed },
+        { label: 'Timer aktif', value: metrics.active, tone: 'neutral' as const },
+        { label: 'Timer paused', value: metrics.paused, tone: 'warning' as const },
+        { label: 'SLA breach', value: metrics.breached, tone: 'danger' as const },
+        { label: 'Selesai', value: metrics.completed, tone: 'success' as const },
     ];
 
     return (
-        <section className="grid gap-3 md:grid-cols-4">
+        <section className="grid gap-3 md:grid-cols-2">
             {cards.map((card) => (
-                <article key={card.label} className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-                    <p className="text-xs uppercase tracking-[0.14em] text-slate-400">{card.label}</p>
-                    <p className="mt-2 text-2xl font-semibold text-emerald-300">{card.value}</p>
+                <article key={card.label} className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)]">
+                    <div className="flex items-start justify-between gap-3">
+                        <p className="text-sm font-medium text-[var(--color-text)]">{card.label}</p>
+                        <StatusBadge tone={card.tone}>{card.value}</StatusBadge>
+                    </div>
+                    <p className="mt-4 text-3xl font-semibold text-[var(--color-text)]">{card.value}</p>
                 </article>
             ))}
         </section>
