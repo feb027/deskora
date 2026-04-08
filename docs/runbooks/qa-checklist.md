@@ -32,3 +32,9 @@
 - No authorization regression.
 - No build/type errors.
 - Coverage stays >= 80%.
+
+## Frontend UI Gate
+1. Verify `light`, `dark`, and `system` mode on login, dashboard, tickets, approvals, SLA, assets, and reporting.
+2. Verify sidebar state for `admin`, `technician`, and `user`.
+3. Verify empty states and primary CTA visibility on all list pages.
+4. Verify keyboard access for drawer, user menu, and theme toggle.
