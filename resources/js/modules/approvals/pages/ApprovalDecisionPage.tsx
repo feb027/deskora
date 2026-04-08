@@ -1,6 +1,8 @@
+import { Head, usePage } from '@inertiajs/react';
+import { ApprovalDecisionCard } from '@/modules/approvals/components/ApprovalDecisionCard';
 import { AppShell } from '@/modules/shared/components/AppShell';
+import { SectionCard } from '@/modules/shared/components/SectionCard';
 import { ApprovalSummary } from '@/modules/shared/types/domain';
-import { Head, useForm, usePage } from '@inertiajs/react';
 import { PageProps } from '@/types';
 
 type ApprovalDetailProps = {
@@ -10,94 +12,53 @@ type ApprovalDetailProps = {
 export default function ApprovalDecisionPage() {
     const { approval } = usePage<PageProps<ApprovalDetailProps>>().props;
 
-    const form = useForm({
-        decision: 'approve',
-        expected_version: approval.version,
-        reason: '',
-    });
-
     return (
-        <AppShell title={`Approval APR-${approval.id}`} subtitle={approval.ticket?.title ?? 'Decision'}>
+        <AppShell title={`Approval APR-${approval.id}`} subtitle={approval.ticket?.title ?? 'Decision Workspace'}>
             <Head title={`Approval ${approval.id}`} />
 
-            <section className="mb-5 rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-                <dl className="grid gap-3 md:grid-cols-2">
-                    <div>
-                        <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">Ticket</dt>
-                        <dd className="text-sm text-slate-200">{approval.ticket?.ticket_number ?? '-'}</dd>
-                    </div>
-                    <div>
-                        <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">State</dt>
-                        <dd className="text-sm text-slate-200">{approval.state}</dd>
-                    </div>
-                    <div>
-                        <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">Level</dt>
-                        <dd className="text-sm text-slate-200">L{approval.level}</dd>
-                    </div>
-                    <div>
-                        <dt className="text-xs uppercase tracking-[0.14em] text-slate-400">Version</dt>
-                        <dd className="text-sm text-slate-200">{approval.version}</dd>
-                    </div>
-                </dl>
-            </section>
+            <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_360px]">
+                <ApprovalDecisionCard approval={approval} />
 
-            <form
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    form.post(route('approvals.decisions.store', approval.id));
-                }}
-                className="mb-5 space-y-3 rounded-xl border border-slate-800 bg-slate-900/70 p-5"
-            >
-                <label className="block text-sm text-slate-300">
-                    Decision
-                    <select
-                        value={form.data.decision}
-                        onChange={(event) => form.setData('decision', event.currentTarget.value)}
-                        className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
-                    >
-                        <option value="approve">approve</option>
-                        <option value="reject">reject</option>
-                    </select>
-                </label>
+                <div className="space-y-6">
+                    <SectionCard title="Ringkasan Ticket" description="Konteks ticket tetap terlihat saat Anda mengambil keputusan approval.">
+                        <dl className="grid gap-4">
+                            <div>
+                                <dt className="text-xs uppercase tracking-[0.14em] text-[var(--color-text-muted)]">Ticket</dt>
+                                <dd className="mt-1 text-sm font-semibold text-[var(--color-text)]">
+                                    {approval.ticket?.ticket_number ?? '-'} • {approval.ticket?.title ?? '-'}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt className="text-xs uppercase tracking-[0.14em] text-[var(--color-text-muted)]">Status</dt>
+                                <dd className="mt-1 text-sm text-[var(--color-text)]">{approval.ticket?.status ?? '-'}</dd>
+                            </div>
+                            <div>
+                                <dt className="text-xs uppercase tracking-[0.14em] text-[var(--color-text-muted)]">Priority</dt>
+                                <dd className="mt-1 text-sm text-[var(--color-text)]">{approval.ticket?.priority ?? '-'}</dd>
+                            </div>
+                        </dl>
+                    </SectionCard>
 
-                <label className="block text-sm text-slate-300">
-                    Rejection Reason
-                    <textarea
-                        rows={4}
-                        value={form.data.reason}
-                        onChange={(event) => form.setData('reason', event.currentTarget.value)}
-                        className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
-                    />
-                </label>
-
-                <button
-                    type="submit"
-                    disabled={form.processing}
-                    className="rounded-md border border-emerald-500/70 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-200 transition-colors duration-200 hover:bg-emerald-500/20 disabled:opacity-60"
-                >
-                    {form.processing ? 'Submitting...' : 'Submit Decision'}
-                </button>
-            </form>
-
-            <section className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-                <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-slate-300">Decision History</h2>
-                <div className="space-y-2">
-                    {approval.decisions.map((decision) => (
-                        <article key={decision.id} className="rounded-md border border-slate-800 bg-slate-900 p-3 text-sm text-slate-200">
-                            <p>
-                                L{decision.level} - {decision.decision}
-                            </p>
-                            <p className="text-xs text-slate-400">
-                                {decision.decider?.name ?? 'System'} at {decision.decided_at ?? '-'}
-                            </p>
-                            {decision.reason ? <p className="text-xs text-slate-300">{decision.reason}</p> : null}
-                        </article>
-                    ))}
-                    {approval.decisions.length === 0 ? (
-                        <p className="text-sm text-slate-400">Belum ada keputusan.</p>
-                    ) : null}
+                    <SectionCard title="Decision History" description="Riwayat keputusan yang sudah pernah diambil untuk approval ini.">
+                        <div className="space-y-3">
+                            {approval.decisions.map((decision) => (
+                                <article key={decision.id} className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-4 text-sm text-[var(--color-text)]">
+                                    <p>
+                                        L{decision.level} • {decision.decision}
+                                    </p>
+                                    <p className="mt-1 text-xs text-[var(--color-text-muted)]">
+                                        {decision.decider?.name ?? 'System'} • {decision.decided_at ?? '-'}
+                                    </p>
+                                    {decision.reason ? <p className="mt-2 text-xs text-[var(--color-text-muted)]">{decision.reason}</p> : null}
+                                </article>
+                            ))}
+                            {approval.decisions.length === 0 ? (
+                                <p className="text-sm text-[var(--color-text-muted)]">Belum ada keputusan.</p>
+                            ) : null}
+                        </div>
+                    </SectionCard>
                 </div>
-            </section>
+            </div>
         </AppShell>
     );
 }
