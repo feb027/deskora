@@ -16,31 +16,35 @@ export default function VerifyEmail({ status }: { status?: string }) {
         <GuestLayout>
             <Head title="Email Verification" />
 
-            <div className="mb-4 text-sm text-gray-600">
-                Thanks for signing up! Before getting started, could you verify
-                your email address by clicking on the link we just emailed to
-                you? If you didn't receive the email, we will gladly send you
-                another.
+            <div className="mb-5">
+                <p className="text-xs uppercase tracking-[0.22em] text-[var(--color-accent)]">Verifikasi</p>
+                <h1 className="mt-2 text-2xl font-semibold text-[var(--color-text)]">Verifikasi email</h1>
+                <p className="mt-2 text-sm leading-6 text-[var(--color-text-muted)]">
+                    Sebelum mulai, verifikasi dulu email Anda dari link yang sudah dikirim. Jika belum menerima,
+                    Anda bisa kirim ulang dari halaman ini.
+                </p>
             </div>
 
             {status === 'verification-link-sent' && (
-                <div className="mb-4 text-sm font-medium text-green-600">
-                    A new verification link has been sent to the email address
-                    you provided during registration.
+                <div className="mb-4 rounded-2xl border border-[var(--color-success)] bg-[var(--color-success-soft)] px-4 py-3 text-sm font-medium text-[var(--color-success)]">
+                    Link verifikasi baru sudah dikirim ke email yang Anda daftarkan.
                 </div>
             )}
 
             <form onSubmit={submit}>
-                <div className="mt-4 flex items-center justify-between">
-                    <PrimaryButton disabled={processing}>
-                        Resend Verification Email
+                <div className="mt-4 flex items-center justify-between gap-4">
+                    <PrimaryButton
+                        className="rounded-2xl border-[var(--color-accent)] bg-[var(--color-accent)] px-4 py-3 text-sm font-semibold normal-case tracking-normal text-white hover:opacity-90 focus:ring-[var(--color-accent)]/40"
+                        disabled={processing}
+                    >
+                        Kirim Ulang Email Verifikasi
                     </PrimaryButton>
 
                     <Link
                         href={route('logout')}
                         method="post"
                         as="button"
-                        className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                        className="rounded-md text-sm text-[var(--color-text-muted)] underline underline-offset-4 hover:text-[var(--color-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50"
                     >
                         Log Out
                     </Link>
