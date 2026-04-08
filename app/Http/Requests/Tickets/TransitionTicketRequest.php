@@ -23,6 +23,10 @@ class TransitionTicketRequest extends FormRequest
                 static fn (TicketStatus $status): string => $status->value,
                 TicketStatus::cases()
             ))],
+            'expected_status' => ['required', Rule::in(array_map(
+                static fn (TicketStatus $status): string => $status->value,
+                TicketStatus::cases()
+            ))],
             'requester_response' => ['nullable', 'string'],
             'reason' => ['nullable', 'string'],
             'vendor_update' => ['nullable', 'string'],

@@ -24,33 +24,54 @@ class TransitionTicketStatus
         /** @var User $actor */
         $actor = auth()->user();
 
-        if ($actor->organization_id !== $ticket->organization_id) {
-            throw new AuthorizationException('TICKET_CROSS_ORG_FORBIDDEN');
+        $to = is_string($toStatus) ? TicketStatus::from($toStatus) : $toStatus;
+        $expectedStatus = (string) ($context['expected_status'] ?? '');
+
+        if ($expectedStatus === '') {
+            throw ValidationException::withMessages([
+                'expected_status' => ['TRANSITION_INVALID_STATE'],
+            ]);
         }
 
-        $to = is_string($toStatus) ? TicketStatus::from($toStatus) : $toStatus;
-        $from = $ticket->status instanceof TicketStatus ? $ticket->status : TicketStatus::from($ticket->status);
+        return DB::transaction(function () use ($ticket, $actor, $to, $context, $expectedStatus): Ticket {
+            $lockedTicket = Ticket::query()
+                ->whereKey($ticket->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        TicketTransitionPolicy::assertCanTransition($actor, $ticket, $to, $context);
+            if ($actor->organization_id !== $lockedTicket->organization_id) {
+                throw new AuthorizationException('TICKET_CROSS_ORG_FORBIDDEN');
+            }
 
-        return DB::transaction(function () use ($ticket, $actor, $from, $to, $context): Ticket {
-            $ticket->status = $to;
+            $from = $lockedTicket->status instanceof TicketStatus
+                ? $lockedTicket->status
+                : TicketStatus::from($lockedTicket->status);
+
+            if ($expectedStatus !== $from->value) {
+                throw ValidationException::withMessages([
+                    'expected_status' => ['TRANSITION_INVALID_STATE'],
+                ]);
+            }
+
+            TicketTransitionPolicy::assertCanTransition($actor, $lockedTicket, $to, $context);
+
+            $lockedTicket->status = $to;
 
             if ($to === TicketStatus::TRIAGED) {
-                $ticket->triaged_at = now();
+                $lockedTicket->triaged_at = now();
             }
             if ($to === TicketStatus::RESOLVED) {
-                $ticket->resolved_at = now();
+                $lockedTicket->resolved_at = now();
             }
             if ($to === TicketStatus::CLOSED) {
-                $ticket->closed_at = now();
+                $lockedTicket->closed_at = now();
             }
 
-            $ticket->save();
+            $lockedTicket->save();
 
             TicketActivity::query()->create([
-                'ticket_id' => $ticket->id,
-                'organization_id' => $ticket->organization_id,
+                'ticket_id' => $lockedTicket->id,
+                'organization_id' => $lockedTicket->organization_id,
                 'actor_id' => $actor->id,
                 'activity_type' => 'status_changed',
                 'payload_json' => [
@@ -60,7 +81,7 @@ class TransitionTicketStatus
                 ],
             ]);
 
-            return $ticket;
+            return $lockedTicket;
         });
     }
 }
