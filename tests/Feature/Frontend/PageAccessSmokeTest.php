@@ -100,3 +100,7 @@ class PageAccessSmokeTest extends TestCase
         $this->actingAs($requester)->get(route('reports.exports.request-page'))->assertForbidden();
     }
 }
+            route('assets.create'),
+        $this->actingAs($admin)->get(route('assets.create'))->assertOk();
+        $this->actingAs($technician)->get(route('assets.create'))->assertOk();
+        $this->actingAs($requester)->get(route('assets.create'))->assertForbidden();

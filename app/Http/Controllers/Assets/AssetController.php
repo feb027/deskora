@@ -44,6 +44,13 @@ class AssetController extends Controller
         ]);
     }
 
+    public function create(Request $request): Response
+    {
+        $this->authorizeAssetAccess($request->user());
+
+        return Inertia::render('modules/assets/pages/AssetCreatePage');
+    }
+
     public function show(Request $request, Asset $asset, GetAssetDetail $getAssetDetail, GetAssetHistory $getAssetHistory): Response
     {
         $actor = $request->user();

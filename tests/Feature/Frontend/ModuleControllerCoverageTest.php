@@ -62,6 +62,10 @@ class ModuleControllerCoverageTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('modules/assets/pages/AssetListPage', false));
 
+        $this->actingAs($admin)->get(route('assets.create'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('modules/assets/pages/AssetCreatePage', false));
+
         $this->actingAs($admin)->get(route('assets.show', $asset))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('modules/assets/pages/AssetDetailPage', false));

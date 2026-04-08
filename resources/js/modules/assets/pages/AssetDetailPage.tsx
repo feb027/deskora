@@ -1,4 +1,6 @@
 import { AppShell } from '@/modules/shared/components/AppShell';
+import { AssetSummaryPanel } from '@/modules/assets/components/AssetSummaryPanel';
+import { SectionCard } from '@/modules/shared/components/SectionCard';
 import { AssetAssignmentHistory, AssetSummary } from '@/modules/shared/types/domain';
 import { summarizeHistoryRow } from '@/modules/assets/api/assetsApi';
 import { Head, Link, usePage } from '@inertiajs/react';
@@ -19,45 +21,28 @@ export default function AssetDetailPage() {
             <div className="mb-4 flex justify-end">
                 <Link
                     href={route('assets.assignment', asset.id)}
-                    className="rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 transition-colors duration-200 hover:border-emerald-500/60 hover:text-emerald-300"
+                    className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-sm font-medium text-[var(--color-text)] transition-colors duration-200 hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
                 >
                     Manage Assignment
                 </Link>
             </div>
 
-            <section className="mb-5 grid gap-4 rounded-xl border border-slate-800 bg-slate-900/70 p-5 md:grid-cols-2">
-                <div>
-                    <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Category</p>
-                    <p className="text-sm text-slate-200">{asset.category}</p>
-                </div>
-                <div>
-                    <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Status</p>
-                    <p className="text-sm text-slate-200">{asset.status}</p>
-                </div>
-                <div>
-                    <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Serial</p>
-                    <p className="text-sm text-slate-200">{asset.serial_number ?? '-'}</p>
-                </div>
-                <div>
-                    <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Purchase Date</p>
-                    <p className="text-sm text-slate-200">{asset.purchase_date ?? '-'}</p>
-                </div>
-            </section>
-
-            <section className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-                <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-slate-300">Assignment History</h2>
+            <div className="space-y-6">
+                <AssetSummaryPanel asset={asset} />
+                <SectionCard title="Riwayat Assignment" description="Lihat perpindahan user atau ticket yang pernah menggunakan asset ini.">
                 <div className="space-y-2">
                     {history.map((row) => (
-                        <article key={row.id} className="rounded-md border border-slate-800 bg-slate-900 p-3 text-sm text-slate-200">
+                        <article key={row.id} className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-4 text-sm text-[var(--color-text)]">
                             <p>{summarizeHistoryRow(row)}</p>
-                            <p className="text-xs text-slate-400">
+                            <p className="text-xs text-[var(--color-text-muted)]">
                                 Assigned: {row.assigned_at ?? '-'} | Released: {row.released_at ?? '-'}
                             </p>
                         </article>
                     ))}
-                    {history.length === 0 ? <p className="text-sm text-slate-400">No assignment history.</p> : null}
+                    {history.length === 0 ? <p className="text-sm text-[var(--color-text-muted)]">No assignment history.</p> : null}
                 </div>
-            </section>
+                </SectionCard>
+            </div>
         </AppShell>
     );
 }
